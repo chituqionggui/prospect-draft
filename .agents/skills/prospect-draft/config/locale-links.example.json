@@ -1,0 +1,21 @@
+{
+  "fallback": "en",
+  "pairs": [
+    {
+      "locale": "en",
+      "enabled": true,
+      "websiteVerified": true,
+      "requirementsVerified": true,
+      "website": "https://example.com/fable/en",
+      "requirements": "https://example.com/brief/en"
+    },
+    {
+      "locale": "fr",
+      "enabled": true,
+      "websiteVerified": true,
+      "requirementsVerified": true,
+      "website": "https://example.com/fable/fr",
+      "requirements": "https://example.com/brief/fr"
+    }
+  ]
+}

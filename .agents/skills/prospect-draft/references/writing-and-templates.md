@@ -1,0 +1,8 @@
+# Writing and template rules
+
+Use one concrete prospect fact that changes the suggestion or the next step. Tie the opening to this fact in natural business English. Keep the subject short and specific. Use conditional wording for unknown circumstances. Claims about performance, certifications, samples, prices, compatibility, or delivery require approved evidence. Avoid unsupported claims, placeholders, customer URLs, and model codes in free text. The renderer inserts the approved product and model statements and keeps the source note out of the email.
+
+- **A01 Business Outreach.** Use a first-contact fact matching the selected product’s A01 guidance and evidence ID. Write an application suggestion containing the exact approved display name once, followed by one easy-to-answer question ending with a question mark. The action is a reply.
+- **B01 Product Showcase.** Use when a supported product introduction would help. Provide a relevant opening and an optional short question or next step. The renderer supplies the approved definition, optional model, two selection details, image or readable fallback, and both CTA destinations.
+
+For B01, prefer an explicit user override, then the prospect's stated preference, then direct evidence from the relevant business team. Use the configured fallback when evidence is absent or inconclusive. Pass `unsupportedLanguage: true` for a known unsupported language. The pair falls back together when the requested locale is absent, disabled, or unverified. Rendering stops if the fallback pair is unavailable. The body and button labels remain English. An attestation in configuration records that its maintainer checked both destinations.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "ProspectDraft"
+  short_description: "Prepare one evidence-based B2B email draft"
+  default_prompt: "Use $prospect-draft to prepare one local draft from my research and approved product choice."

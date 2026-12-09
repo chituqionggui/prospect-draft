@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "mode": "demo",
+  "company": "Fable Works",
+  "sender": null,
+  "testRecipients": [
+    "buyer@example.com"
+  ],
+  "trusted": {
+    "website": [
+      {
+        "origin": "https://example.com",
+        "pathPrefix": "/fable"
+      }
+    ],
+    "requirements": [
+      {
+        "origin": "https://example.com",
+        "pathPrefix": "/brief"
+      }
+    ],
+    "image": []
+  },
+  "signature": {
+    "mode": "none"
+  }
+}

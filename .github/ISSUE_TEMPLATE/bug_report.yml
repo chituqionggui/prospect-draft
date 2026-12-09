@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a reproducible problem with fictional data
+body:
+  - type: input
+    id: version
+    attributes:
+      label: ProspectDraft and environment versions
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps using fictional data
+    validations:
+      required: true

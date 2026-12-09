@@ -1,0 +1,24 @@
+{
+  "copyVersion": 2,
+  "mode": "test",
+  "company": "Aster Parts Supply",
+  "contact": "",
+  "recipient": "buyer@example.com",
+  "recipientVerified": true,
+  "productId": "fold-grid",
+  "subject": "A four compartment bin divider",
+  "reason": "You mentioned that your stockroom bins are rearranged between orders.",
+  "copy": {
+    "followUp": "If you reply with the inside dimensions of a bin, we can discuss fit."
+  },
+  "facts": {
+    "sourceNote": "Fictional stockroom interview confirmed frequent bin changeovers.",
+    "productFit": true,
+    "firstContact": true,
+    "a01Context": "stockroom-changeover"
+  },
+  "conflict": false,
+  "template": "B01",
+  "modelId": "FG-4",
+  "locale": "fr"
+}

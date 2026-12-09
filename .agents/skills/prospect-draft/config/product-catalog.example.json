@@ -1,0 +1,172 @@
+{
+  "products": [
+    {
+      "id": "fold-grid",
+      "name": "Fold Grid",
+      "aliases": [
+        "Grid bin"
+      ],
+      "approved": true,
+      "enabled": true,
+      "templates": [
+        "A01",
+        "B01"
+      ],
+      "definition": "is a reusable divider system for organizing parts bins.",
+      "applications": [
+        "Small parts storage",
+        "Stockroom changeovers"
+      ],
+      "restrictions": [
+        "Use on level indoor shelving."
+      ],
+      "approval": "Fictional catalog review FG-01.",
+      "models": [
+        {
+          "id": "FG-4",
+          "aliases": [
+            "Four-cell"
+          ],
+          "approved": true,
+          "enabled": true,
+          "description": "uses four adjustable compartments."
+        }
+      ],
+      "a01": {
+        "evidence": "stockroom-changeover",
+        "guidance": "Suggest a trial only where the prospect describes frequent stockroom changeovers.",
+        "title": "A simpler stockroom changeover",
+        "defaultSubject": "A stockroom trial for"
+      },
+      "b01": {
+        "title": "Fold Grid",
+        "defaultSubject": "Fold Grid for parts storage",
+        "details": [
+          {
+            "label": "Layout",
+            "text": "Repositionable dividers"
+          },
+          {
+            "label": "Setting",
+            "text": "Indoor parts shelving"
+          }
+        ],
+        "media": {
+          "kind": "demo",
+          "alt": "Illustration of a modular divider tray"
+        }
+      }
+    },
+    {
+      "id": "lumen-rail",
+      "name": "Lumen Rail",
+      "aliases": [],
+      "approved": true,
+      "enabled": true,
+      "templates": [
+        "B01"
+      ],
+      "definition": "is a modular mounting rail for small exhibit labels.",
+      "applications": [
+        "Gallery labels"
+      ],
+      "restrictions": [
+        "Indoor exhibits only."
+      ],
+      "approval": "Fictional catalog review LR-01.",
+      "models": [],
+      "b01": {
+        "title": "Lumen Rail",
+        "defaultSubject": "Lumen Rail for exhibit labels",
+        "details": [
+          {
+            "label": "Mounting",
+            "text": "Clip mount"
+          },
+          {
+            "label": "Setting",
+            "text": "Indoor exhibits"
+          }
+        ]
+      }
+    },
+    {
+      "id": "field-tray",
+      "name": "Field Tray",
+      "aliases": [],
+      "approved": true,
+      "enabled": false,
+      "templates": [
+        "A01",
+        "B01"
+      ],
+      "definition": "is a reusable divider system for organizing parts bins.",
+      "applications": [
+        "Small parts storage",
+        "Stockroom changeovers"
+      ],
+      "restrictions": [
+        "Use on level indoor shelving."
+      ],
+      "approval": "Fictional catalog review FG-01.",
+      "models": [],
+      "a01": {
+        "evidence": "stockroom-changeover",
+        "guidance": "Suggest a trial only where the prospect describes frequent stockroom changeovers.",
+        "title": "A simpler stockroom changeover",
+        "defaultSubject": "A stockroom trial for"
+      },
+      "b01": {
+        "title": "Fold Grid",
+        "defaultSubject": "Fold Grid for parts storage",
+        "details": [
+          {
+            "label": "Layout",
+            "text": "Repositionable dividers"
+          },
+          {
+            "label": "Setting",
+            "text": "Indoor parts shelving"
+          }
+        ],
+        "media": {
+          "kind": "demo",
+          "alt": "Illustration of a modular divider tray"
+        }
+      }
+    },
+    {
+      "id": "mesh-case",
+      "name": "Mesh Case",
+      "aliases": [],
+      "approved": false,
+      "enabled": true,
+      "templates": [
+        "B01"
+      ],
+      "definition": "is a modular mounting rail for small exhibit labels.",
+      "applications": [
+        "Gallery labels"
+      ],
+      "restrictions": [
+        "Indoor exhibits only."
+      ],
+      "approval": "Fictional catalog review LR-01.",
+      "models": [],
+      "b01": {
+        "title": "Lumen Rail",
+        "defaultSubject": "Lumen Rail for exhibit labels",
+        "details": [
+          {
+            "label": "Mounting",
+            "text": "Clip mount"
+          },
+          {
+            "label": "Setting",
+            "text": "Indoor exhibits"
+          }
+        ]
+      }
+    }
+  ]
+}

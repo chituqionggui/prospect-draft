@@ -1,0 +1,22 @@
+{
+  "copyVersion": 2,
+  "mode": "test",
+  "company": "Aster Parts Supply",
+  "contact": "Morgan",
+  "recipient": "buyer@example.com",
+  "recipientVerified": true,
+  "productId": "fold-grid",
+  "subject": "A divider trial for your parts bins",
+  "reason": "You mentioned that your stockroom bins are rearranged between orders.",
+  "copy": {
+    "applicationNote": "You could try Fold Grid on one test shelf to see whether the dividers suit your changeovers.",
+    "replyQuestion": "Would a trial on one shelf fit your next changeover?"
+  },
+  "facts": {
+    "sourceNote": "Fictional stockroom interview confirmed frequent bin changeovers.",
+    "productFit": true,
+    "firstContact": true,
+    "a01Context": "stockroom-changeover"
+  },
+  "conflict": false
+}

@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'">
+<title>ProspectDraft</title>
+<style>* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root { color-scheme: light; color: #242439; background: #f7f6fa; font: 15px/1.48 system-ui, sans-serif; }
+body { margin: 0; }
+.masthead, main, footer { width: min(1180px, calc(100% - 56px)); margin-inline: auto; }
+.masthead { padding: 36px 0 23px; border-bottom: 1px solid #dad6e6; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+h1, h2, p { margin: 0; }
+.masthead h1 { font: 700 clamp(29px, 5vw, 43px)/1.08 Georgia, serif; letter-spacing: -.035em; }
+.masthead p { margin-top: 7px; color: #55526a; }
+.profile { padding: 5px 10px; border: 1px solid #ded8ea; border-radius: 30px; color: #493889; background: #f1edf8; max-width: 45%; overflow-wrap: anywhere; }
+.workspace { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: start; gap: 26px; padding: 26px 0; }
+.editor, .review { padding: 22px; border: 1px solid #e2deec; background: white; border-radius: 12px; min-width: 0; }
+h2 { font: 700 24px/1.2 Georgia, serif; margin-bottom: 14px; }
+.actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+button { padding: 8px 12px; font: inherit; color: white; background: #493889; border: 1px solid #493889; border-radius: 6px; cursor: pointer; }
+button.secondary { color: #493889; background: #faf8ff; border-color: #d7cee9; }
+button.quiet { background: transparent; border-color: transparent; color: #493889; text-decoration: underline; }
+button:disabled { opacity: .56; cursor: default; }
+:focus-visible { outline: 2px solid #654eb1; outline-offset: 2px; }
+form { display: grid; gap: 10px; }
+form section { display: grid; gap: 10px; }
+form button { justify-self: start; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+label { display: grid; gap: 4px; color: #39364d; font-size: 13px; font-weight: 650; min-width: 0; }
+label.check { grid-template-columns: auto 1fr; align-items: start; gap: 8px; }
+input[type="checkbox"] { accent-color: #493889; }
+input:not([type="checkbox"]), select, textarea { width: 100%; min-width: 0; padding: 7px 8px; font: 400 14px/1.4 system-ui, sans-serif; border: 1px solid #c9c4d9; border-radius: 5px; background: white; color: #242439; }
+textarea { resize: vertical; }
+details { color: #55526a; font-size: 13px; }
+details p, details label { margin: 8px 0; }
+summary { cursor: pointer; color: #493889; font-weight: 600; }
+.config { margin: 14px 0; padding: 10px 0; border-block: 1px solid #e2deec; }
+.message { margin-top: 12px; padding: 12px; background: #f7f6fa; border-radius: 8px; overflow-wrap: anywhere; }
+.subject { padding: 5px 4px 12px; font-size: 14px; font-weight: 650; min-height: 35px; }
+.email > table { margin-inline: auto; }
+.email a { pointer-events: none; }
+.status:empty { display: none; }
+.status, .guide { margin-top: 10px; }
+.status { color: #523886; font-size: 13px; }
+footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 7px; padding: 14px 0 30px; color: #5c566d; border-top: 1px solid #dad6e6; font-size: 13px; }
+@media (max-width: 850px) {
+  .workspace { display: flex; flex-direction: column; gap: 14px; }
+  .editor, .review { width: 100%; }
+}
+@media (max-width: 460px) {
+  .masthead, main, footer { width: calc(100% - 24px); }
+  .editor, .review { padding: 12px; }
+  .masthead { flex-wrap: wrap; padding-top: 20px; }
+  .profile { max-width: 100%; }
+  .message { padding: 3px; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div><h1>ProspectDraft</h1><p>Prepare one B2B email for human review.</p></div>
+  <span class="profile" id="profile"></span>
+</header>
+<main class="workspace">
+  <section class="editor" aria-labelledby="editor-title">
+    <h2 id="editor-title">Draft details</h2>
+    <div class="actions samples">
+      <button type="button" id="demo-a" class="secondary">Load A01 example</button>
+      <button type="button" id="demo-b" class="secondary">Load B01 example</button>
+      <button type="button" id="clear" class="quiet">Clear</button>
+    </div>
+    <details class="config">
+      <summary>Company configuration</summary>
+      <p>Import a JSON object with <code>profile</code>, <code>catalog</code> and <code>locales</code>. Changes live in this page until it reloads.</p>
+      <label>Import configuration<input id="config-file" type="file" accept="application/json,.json"></label>
+      <label>Configuration JSON<textarea id="config-text" rows="7" spellcheck="false"></textarea></label>
+      <button type="button" id="apply-config" class="secondary">Apply configuration</button>
+    </details>
+    <form id="draft" autocomplete="off" novalidate>
+      <div class="pair">
+        <label>Company<input name="company" maxlength="120"></label>
+        <label>Contact (optional)<input name="contact" maxlength="80"></label>
+      </div>
+      <label>One recipient<input name="recipient" type="email" maxlength="254"></label>
+      <label class="check"><input type="checkbox" name="recipientVerified"> I have verified and confirmed this recipient.</label>
+      <div class="pair">
+        <label>Approved product<select name="productId"></select></label>
+        <label>Model (optional)<select name="modelId"></select></label>
+      </div>
+      <div class="pair">
+        <label>Template<select name="template"></select></label>
+        <label>Draft mode<select name="mode"><option value="test">Test</option><option value="production">Production</option></select></label>
+      </div>
+      <label>Subject (optional)<input name="subject" maxlength="150"></label>
+      <label>Prospect evidence<textarea name="sourceNote" rows="2" maxlength="1000"></textarea></label>
+      <label class="check"><input type="checkbox" name="fit"> I confirmed product fit and resolved conflicting information.</label>
+      <label>Opening<textarea name="reason" rows="2" maxlength="500"></textarea></label>
+      <section id="a01-fields" aria-label="Business outreach copy">
+        <label class="check" id="evidence-label"><input type="checkbox" name="firstContact"><span></span></label>
+        <label>Application suggestion<textarea name="applicationNote" rows="2" maxlength="480"></textarea></label>
+        <label>Reply question<input name="replyQuestion" maxlength="180"></label>
+      </section>
+      <section id="b01-fields" aria-label="Product showcase copy" hidden>
+        <label>Reply prompt (optional)<textarea name="followUp" rows="2" maxlength="220"></textarea></label>
+        <label>Link language<select name="locale"></select></label>
+      </section>
+      <button type="submit">Render draft</button>
+    </form>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </section>
+  <section class="review" aria-labelledby="review-title">
+    <h2 id="review-title">Email preview</h2>
+    <div class="actions">
+      <button type="button" data-copy="html" class="secondary" disabled>Copy rich text</button>
+      <button type="button" data-copy="plain" class="secondary" disabled>Copy plain text</button>
+      <button type="button" data-copy="subject" class="quiet" disabled>Copy subject</button>
+    </div>
+    <div class="message">
+      <p class="subject" id="subject">Render a draft to preview it here.</p>
+      <div id="preview" class="email" tabindex="0" aria-label="Email body"></div>
+    </div>
+    <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+    <textarea id="manual" rows="7" aria-label="Text to copy manually" hidden readonly></textarea>
+    <details class="guide">
+      <summary>Paste into your email client</summary>
+      <p>Confirm the sender and one recipient. Paste the subject and body into a new draft. Review the text, links and signature before sending it yourself. If rich copy is unavailable, use the plain-text version.</p>
+    </details>
+  </section>
+</main>
+<footer><span id="version"></span><span>Drafts and configuration stay in this tab until you copy them.</span></footer>
+<script>"use strict";
+
+const ProspectDraft = (() => {
+  const TEMPLATE_IDS = ["A01", "B01"];
+  const EMAIL = /^[a-z0-9.!#$%&'*+/=?^_{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,63}$/i;
+  const ID = /^[a-z0-9][a-z0-9-]{0,59}$/i;
+  const LOCALE = /^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-\d{3})?$/;
+  const MARKER = /\{\{|\}\}|\[(?:insert|your |company name|product name)\b/i;
+  const CONTROL = /[\u0000-\u001f\u007f\u0085\u2028\u2029]|\p{Cf}/u;
+  const MARKUP = /[<>]|&(?:lt|gt|#0*(?:60|62)|#x0*3[ce]);/i;
+  const URL_TEXT = /(?:\b[a-z][a-z0-9+.-]*:\s*[/\\]{2}|\b(?:mailto|data|javascript|tel):|(?:^|[\s(])\/\/|\b(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+(?:[\p{L}]{2,}|xn--[\p{L}\p{N}-]+)\b|\b(?:\d{1,3}\.){3}\d{1,3}\b)/iu;
+
+  function fail(field, message) {
+    throw new Error(field + " " + message);
+  }
+
+  function object(value, field, keys) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) fail(field, "must be an object.");
+    if (keys && Object.keys(value).some(key => !keys.includes(key))) fail(field, "contains an unknown field.");
+    return value;
+  }
+
+  function list(value, field, min = 0, max = 500) {
+    if (!Array.isArray(value) || value.length < min || value.length > max) fail(field, "has an invalid list length.");
+    return value;
+  }
+
+  function text(value, field, max, optional = false) {
+    if (optional && (value === undefined || value === "")) return "";
+    if (typeof value !== "string" || CONTROL.test(value) || value.length > max) fail(field, "has invalid text or length.");
+    const clean = value.trim().replace(/ {2,}/g, " ");
+    const normalized = clean.normalize("NFKC");
+    if (!clean || MARKER.test(normalized)) fail(field, "is empty or contains a placeholder.");
+    return clean;
+  }
+
+  function editorial(value, field, max, optional = false) {
+    const clean = text(value, field, max, optional);
+    const normalized = clean.normalize("NFKC").replace(/\u3002/g, ".");
+    if (MARKUP.test(normalized) || URL_TEXT.test(normalized)) fail(field, "must be plain text without links.");
+    return clean;
+  }
+
+  function flag(value, field) {
+    if (typeof value !== "boolean") fail(field, "must be a boolean.");
+    return value;
+  }
+
+  function address(value, field) {
+    const email = text(value, field, 254);
+    if (!EMAIL.test(email) || email.includes("..") || email.split("@")[0].length > 64 ||
+        email.split("@")[0].startsWith(".") || email.split("@")[0].endsWith(".") ||
+        email.split("@")[1].split(".").some(label => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))) {
+      fail(field, "must be one email address.");
+    }
+    return email;
+  }
+
+  function reservedDomain(email) {
+    return /@(?:[a-z0-9-]+\.)*(?:example\.(?:com|net|org)|example|invalid|test)$/i.test(email);
+  }
+
+  function safeUrl(value, field) {
+    if (typeof value !== "string" || !value.startsWith("https://") || /[\s?#\\%]/u.test(value) ||
+        /\/\.\.?(?:\/|$)/.test(value)) fail(field, "must be a canonical HTTPS URL without query or fragment.");
+    let url;
+    try { url = new URL(value); } catch { fail(field, "is an invalid HTTPS URL."); }
+    if (url.protocol !== "https:" || url.username || url.password || url.href !== value) fail(field, "is an invalid HTTPS URL.");
+    return url;
+  }
+
+  function urlFor(value, rules, field) {
+    const url = safeUrl(value, field);
+    if (!rules.some(rule => rule.origin === url.origin &&
+      (rule.pathPrefix === "/" || url.pathname === rule.pathPrefix || url.pathname.startsWith(rule.pathPrefix + "/")))) {
+      fail(field, "is outside the configured origin and path allowlist.");
+    }
+    return url;
+  }
+
+  function unique(values, field) {
+    const keys = values.map(value => value.toLowerCase());
+    if (new Set(keys).size !== keys.length) fail(field, "contains duplicate identifiers or aliases.");
+  }
+
+  function validatedConfig(input) {
+    const { profile, catalog, locales } = object(input, "configuration", ["profile", "catalog", "locales"]);
+    object(profile, "profile", ["schemaVersion", "mode", "company", "sender", "testRecipients", "trusted", "signature"]);
+    if (profile.schemaVersion !== 1 || !["demo", "live"].includes(profile.mode)) fail("profile", "has an unsupported version or mode.");
+    const company = editorial(profile.company, "profile.company", 100);
+    const sender = profile.sender === null ? null : address(profile.sender, "profile.sender");
+    if (profile.mode === "demo" && sender !== null) fail("profile.sender", "must be null in demo mode.");
+    const testRecipients = list(profile.testRecipients, "profile.testRecipients", 0, 20).map(e => address(e, "test recipient"));
+    unique(testRecipients, "test recipients");
+    if (profile.mode === "demo" && testRecipients.some(e => !reservedDomain(e))) fail("test recipients", "must use reserved demo domains.");
+    const signature = object(profile.signature, "signature", ["mode", "marker"]);
+    if (signature.mode === "manual" || signature.mode === "none") {
+      if (signature.marker !== undefined) fail("signature.marker", "is only valid with existing mode.");
+    } else if (signature.mode === "existing") {
+      editorial(signature.marker, "signature.marker", 160);
+    } else {
+      fail("signature.mode", "must be existing, manual or none.");
+    }
+    const trusted = object(profile.trusted, "profile.trusted", ["website", "requirements", "image"]);
+    for (const kind of ["website", "requirements", "image"]) {
+      for (const rule of list(trusted[kind], "trusted " + kind, 0, 50)) {
+        object(rule, "trusted rule", ["origin", "pathPrefix"]);
+        if (typeof rule.origin !== "string") fail("trusted origin", "must be HTTPS.");
+        const u = safeUrl(rule.origin + "/", "trusted origin");
+        if (u.origin !== rule.origin) fail("trusted origin", "must be an exact canonical HTTPS origin.");
+        if (profile.mode === "demo" && !reservedDomain("demo@" + u.hostname)) fail("trusted origin", "must use a reserved demo domain.");
+        if (typeof rule.pathPrefix !== "string" || !/^\/(?:[a-zA-Z0-9._~-]+(?:\/[a-zA-Z0-9._~-]+)*)?$/.test(rule.pathPrefix) ||
+            /\/\.\.?(?:\/|$)/.test(rule.pathPrefix)) fail("trusted path", "must be an absolute path without traversal or trailing slash.");
+      }
+    }
+    object(catalog, "catalog", ["products"]);
+    const products = list(catalog.products, "products", 1);
+    const aliases = (values, field) => list(values ?? [], field, 0, 30).map(value => editorial(value, field, 100));
+    const identifier = (value, field) => {
+      if (typeof value !== "string" || !ID.test(value)) fail(field, "must be a stable identifier.");
+      return value;
+    };
+    const productKeys = [];
+    for (const p of products) {
+      object(p, "product", ["id", "name", "aliases", "approved", "enabled", "templates", "definition", "applications", "restrictions", "approval", "models", "a01", "b01"]);
+      const name = editorial(p.name, "product name", 100);
+      productKeys.push(...new Set([identifier(p.id, "product id"), name, ...aliases(p.aliases, "product aliases")].map(s => s.toLowerCase())));
+      flag(p.approved, "product approval");
+      flag(p.enabled, "product enabled");
+      editorial(p.definition, "product definition", 350);
+      text(p.approval, "product approval source", 250);
+      for (const field of ["applications", "restrictions"]) {
+        list(p[field], field, field === "applications" ? 1 : 0, 25).forEach(v => editorial(v, field, 200));
+      }
+      const modelKeys = [];
+      for (const m of list(p.models, "models")) {
+        object(m, "model", ["id", "aliases", "approved", "enabled", "description"]);
+        modelKeys.push(identifier(m.id, "model id"), ...aliases(m.aliases, "model aliases"));
+        flag(m.approved, "model approval");
+        flag(m.enabled, "model enabled");
+        editorial(m.description, "model description", 240);
+      }
+      unique(modelKeys, "product models");
+      const supported = list(p.templates, "product templates", 1, 2);
+      if (supported.some(id => !TEMPLATE_IDS.includes(id))) fail("product templates", "contains an unknown template.");
+      unique(supported, "product templates");
+      if (supported.includes("A01")) {
+        object(p.a01, "A01 config", ["evidence", "guidance", "title", "defaultSubject"]);
+        identifier(p.a01.evidence, "A01 evidence");
+        editorial(p.a01.guidance, "A01 guidance", 500);
+        editorial(p.a01.title, "A01 title", 90);
+        editorial(p.a01.defaultSubject, "A01 default subject", 130);
+      } else if (p.a01 !== undefined) fail("A01 config", "requires A01 support.");
+      if (supported.includes("B01")) {
+        object(p.b01, "B01 config", ["title", "defaultSubject", "details", "media"]);
+        editorial(p.b01.title, "B01 title", 90);
+        editorial(p.b01.defaultSubject, "B01 default subject", 150);
+        for (const detail of list(p.b01.details, "B01 details", 2, 2)) {
+          object(detail, "B01 detail", ["label", "text"]);
+          editorial(detail.label, "B01 detail label", 45);
+          editorial(detail.text, "B01 detail text", 140);
+        }
+        const media = p.b01.media;
+        if (media !== undefined) {
+          object(media, "media", ["kind", "url", "alt"]);
+          editorial(media.alt, "media alt", 140);
+          if (media.kind === "https") {
+            const image = urlFor(media.url, trusted.image, "media URL");
+            if (!/\.(?:png|jpe?g)$/i.test(image.pathname)) fail("media URL", "must identify a PNG or JPEG.");
+          } else if (media.kind !== "demo" || profile.mode !== "demo" || media.url !== undefined) {
+            fail("media", "has an invalid kind or mode.");
+          }
+        }
+      } else if (p.b01 !== undefined) fail("B01 config", "requires B01 support.");
+    }
+    unique(productKeys, "products");
+    object(locales, "locales", ["fallback", "pairs"]);
+    if (!LOCALE.test(locales.fallback ?? "")) fail("locales.fallback", "must be a canonical locale.");
+    const localeIds = [];
+    for (const entry of list(locales.pairs, "locale pairs", 0, 80)) {
+      object(entry, "locale pair", ["locale", "enabled", "websiteVerified", "requirementsVerified", "website", "requirements"]);
+      if (!LOCALE.test(entry.locale ?? "")) fail("locale", "must be a canonical locale.");
+      localeIds.push(entry.locale);
+      for (const field of ["enabled", "websiteVerified", "requirementsVerified"]) flag(entry[field], "locale " + field);
+      for (const field of ["website", "requirements"]) {
+        if (entry[field] === undefined && entry[field + "Verified"] === false) continue;
+        urlFor(entry[field], trusted[field], "locale " + field);
+      }
+    }
+    unique(localeIds, "locale pairs");
+    return { profile: { ...profile, company, sender, testRecipients }, products, locales };
+  }
+
+  function linkPair(locales, input) {
+    const find = code => locales.pairs.find(pair => pair.locale.toLowerCase() === code.toLowerCase());
+    const ready = pair => pair?.enabled && pair.websiteVerified && pair.requirementsVerified;
+    const fallback = find(locales.fallback);
+    if (!ready(fallback)) fail("B01", "requires an enabled, verified fallback link pair.");
+    const requested = input.localeOverride ?? input.locale;
+    const forcedFallback = input.unsupportedLanguage === true && input.localeOverride === undefined;
+    const candidate = forcedFallback ? undefined : find(requested ?? locales.fallback);
+    const selected = ready(candidate) ? candidate : fallback;
+    return {
+      ctaLinks: { locale: selected.locale, website: selected.website, requirements: selected.requirements },
+      localeNotice: candidate === selected ? "" : "Both links use the configured fallback locale " + selected.locale + "."
+    };
+  }
+
+  function escape(value) {
+    return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+  }
+
+  function fill(template, values) {
+    const rendered = template.replace(/\{\{([a-z]+)\}\}/g, (_, name) => {
+      if (!Object.hasOwn(values, name)) fail("template", "contains an unbound field.");
+      return values[name];
+    });
+    if (/\{\{|\}\}/.test(rendered)) fail("template", "contains a placeholder.");
+    return rendered;
+  }
+
+  function selectProduct(products, inputId) {
+    const key = editorial(inputId, "productId", 100).toLowerCase();
+    const p = products.find(item => [item.id, item.name, ...(item.aliases ?? [])].some(id => id.toLowerCase() === key));
+    if (!p?.approved || !p.enabled) fail("productId", "must identify an approved, enabled product.");
+    return p;
+  }
+
+  function render(rawConfig, templates, rawInput) {
+    const { profile, products, locales } = validatedConfig(rawConfig);
+    const input = object(rawInput, "request", ["copyVersion", "mode", "company", "contact", "recipient", "recipientVerified",
+      "productId", "modelId", "template", "subject", "reason", "copy", "facts", "conflict", "locale", "localeOverride", "unsupportedLanguage"]);
+    if (input.copyVersion !== 2) fail("copyVersion", "must be 2.");
+    if (!["test", "production"].includes(input.mode) || (profile.mode === "demo" && input.mode !== "test")) fail("request mode", "is incompatible with this profile.");
+    const recipient = address(input.recipient, "recipient");
+    if (input.recipientVerified !== true) fail("recipientVerified", "requires confirmation of the single recipient.");
+    const testAddress = profile.testRecipients.some(e => e.toLowerCase() === recipient.toLowerCase());
+    if (input.mode === "test" ? !testAddress : testAddress || reservedDomain(recipient)) fail("recipient", "is incompatible with the request mode.");
+    const facts = object(input.facts, "facts", ["sourceNote", "productFit", "firstContact", "a01Context"]);
+    if (input.conflict !== false || facts.productFit !== true) fail("facts", "require a resolved record and confirmed product fit.");
+    text(facts.sourceNote, "facts.sourceNote", 1000);
+    if (facts.firstContact !== undefined) flag(facts.firstContact, "facts.firstContact");
+    if (facts.a01Context !== undefined && !ID.test(facts.a01Context)) fail("facts.a01Context", "is not a valid evidence identifier.");
+    for (const field of ["locale", "localeOverride"]) {
+      if (input[field] !== undefined && (typeof input[field] !== "string" || !LOCALE.test(input[field]))) fail(field, "must be a canonical locale.");
+    }
+    if (input.unsupportedLanguage !== undefined) flag(input.unsupportedLanguage, "unsupportedLanguage");
+
+    const p = selectProduct(products, input.productId);
+    const modelKey = editorial(input.modelId, "modelId", 100, true).toLowerCase();
+    const model = modelKey && p.models.find(m => [m.id, ...(m.aliases ?? [])].some(id => id.toLowerCase() === modelKey));
+    if (modelKey && (!model?.approved || !model.enabled)) fail("modelId", "must identify an approved, enabled model of the selected product.");
+    const a01Eligible = p.templates.includes("A01") && facts.firstContact === true && facts.a01Context === p.a01.evidence;
+    const kind = input.template === undefined ? (a01Eligible ? "A01" : "B01") : input.template;
+    if (!p.templates.includes(kind) || (kind === "A01" && !a01Eligible)) fail("template", "is unavailable for this product or evidence.");
+
+    const company = editorial(input.company, "company", 120);
+    const contact = editorial(input.contact, "contact", 80, true);
+    const reason = editorial(input.reason, "reason", 500);
+    const greeting = contact ? "Hi " + contact + "," : "Hello,";
+    const isA01 = kind === "A01";
+    const layout = isA01 ? p.a01 : p.b01;
+    const subject = editorial(input.subject ?? (isA01 ? layout.defaultSubject + " " + company : layout.defaultSubject), "subject", 150);
+    const copy = object(input.copy ?? {}, "copy", isA01 ? ["applicationNote", "replyQuestion"] : ["followUp"]);
+    const application = isA01 ? editorial(copy.applicationNote, "applicationNote", 480) : "";
+    const question = isA01 ? editorial(copy.replyQuestion, "replyQuestion", 180) : "";
+    const followUp = !isA01 ? editorial(copy.followUp, "followUp", 220, true) : "";
+    if (isA01 && (application.split(p.name).length !== 2 || question.length < 2 || question.indexOf("?") !== question.length - 1)) {
+      fail("A01 copy", "must name the approved product once and ask one direct question.");
+    }
+    const dynamic = [company, contact, subject, reason, application, question, followUp];
+    if (input.mode === "production" && dynamic.some(s => /\[\s*(?:test|design|tool)\b/i.test(s.normalize("NFKC")))) {
+      fail("production copy", "contains a test marker.");
+    }
+    const normalizedCopy = dynamic.map(s => s.normalize("NFKC").toLowerCase());
+    for (const item of products) {
+      for (const candidate of item.models) {
+        const pattern = new RegExp("(?:^|[^\\p{L}\\p{N}])" + candidate.id.toLowerCase() + "(?:$|[^\\p{L}\\p{N}])", "u");
+        if (normalizedCopy.some(s => pattern.test(s.replace(/\p{Pd}/gu, "-")))) fail("copy", "must put model identifiers in modelId.");
+      }
+    }
+
+    const modelText = model ? model.id + " " + model.description : "";
+    const closing = "Best regards,";
+    const { ctaLinks, localeNotice } = isA01 ? { ctaLinks: null, localeNotice: "" } : linkPair(locales, input);
+    const paragraphs = [greeting, reason];
+    const values = {
+      title: escape(layout.title), greeting: escape(greeting), reason: escape(reason),
+      company: escape(profile.company), closing: escape(closing)
+    };
+    let media = null;
+    if (isA01) {
+      const [before, after] = application.split(p.name);
+      values.application = escape(before) + "<strong>" + escape(p.name) + "</strong>" + escape(after);
+      values.question = escape(question);
+      values.model = modelText ? fill(templates.paragraph, { body: escape(modelText) }) : "";
+      paragraphs.push(application, modelText, question);
+    } else {
+      const definition = p.name + " " + p.definition;
+      const [left, right] = layout.details;
+      media = layout.media ?? null;
+      Object.assign(values, {
+        definition: escape(definition),
+        model: modelText ? fill(templates.paragraph, { body: escape(modelText) }) : "",
+        followup: followUp ? fill(templates.paragraph, { body: escape(followUp) }) : "",
+        leftlabel: escape(left.label), lefttext: escape(left.text), rightlabel: escape(right.label), righttext: escape(right.text),
+        website: escape(ctaLinks.website), requirements: escape(ctaLinks.requirements), media: ""
+      });
+      paragraphs.push(definition, modelText, followUp, left.label + "\n" + left.text, right.label + "\n" + right.text,
+        "Visit our website: " + ctaLinks.website, "Submit your requirements: " + ctaLinks.requirements);
+    }
+    const plain = [profile.company, layout.title, ...paragraphs, closing].filter(Boolean).join("\n\n");
+    const previewMedia = media?.kind === "demo"
+      ? fill(templates.image, { url: templates.demoImage, alt: escape(media.alt) })
+      : media ? fill(templates.mediaPlaceholder, { alt: escape(media.alt) }) : "";
+    const htmlMedia = media?.kind === "https"
+      ? fill(templates.image, { url: escape(media.url), alt: escape(media.alt) })
+      : media ? fill(templates.mediaPlaceholder, { alt: escape(media.alt) }) : "";
+    const html = fill(templates[kind], { ...values, media: htmlMedia });
+    const previewHtml = fill(templates[kind], { ...values, website: "#", requirements: "#", media: previewMedia });
+    return {
+      copyVersion: 2, mode: input.mode, profileMode: profile.mode, template: kind,
+      productId: p.id, modelId: model?.id ?? null, from: profile.sender, to: recipient, cc: [], bcc: [],
+      subject: (input.mode === "test" ? "[TEST] " : "") + subject, plain, html, previewHtml,
+      ctaLinks, localeNotice, mediaUrl: media?.url ?? null, signature: profile.signature,
+      review: { blocks: [profile.company, layout.title, ...paragraphs.filter(s => s && !/^Visit our website: |^Submit your requirements: /.test(s)), closing] }
+    };
+  }
+
+  return Object.freeze({ render, validatedConfig });
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = ProspectDraft;
+
+const demo = {"config":{"profile":{"schemaVersion":1,"mode":"demo","company":"Fable Works","sender":null,"testRecipients":["buyer@example.com"],"trusted":{"website":[{"origin":"https://example.com","pathPrefix":"/fable"}],"requirements":[{"origin":"https://example.com","pathPrefix":"/brief"}],"image":[]},"signature":{"mode":"none"}},"catalog":{"products":[{"id":"fold-grid","name":"Fold Grid","aliases":["Grid bin"],"approved":true,"enabled":true,"templates":["A01","B01"],"definition":"is a reusable divider system for organizing parts bins.","applications":["Small parts storage","Stockroom changeovers"],"restrictions":["Use on level indoor shelving."],"approval":"Fictional catalog review FG-01.","models":[{"id":"FG-4","aliases":["Four-cell"],"approved":true,"enabled":true,"description":"uses four adjustable compartments."}],"a01":{"evidence":"stockroom-changeover","guidance":"Suggest a trial only where the prospect describes frequent stockroom changeovers.","title":"A simpler stockroom changeover","defaultSubject":"A stockroom trial for"},"b01":{"title":"Fold Grid","defaultSubject":"Fold Grid for parts storage","details":[{"label":"Layout","text":"Repositionable dividers"},{"label":"Setting","text":"Indoor parts shelving"}],"media":{"kind":"demo","alt":"Illustration of a modular divider tray"}}},{"id":"lumen-rail","name":"Lumen Rail","aliases":[],"approved":true,"enabled":true,"templates":["B01"],"definition":"is a modular mounting rail for small exhibit labels.","applications":["Gallery labels"],"restrictions":["Indoor exhibits only."],"approval":"Fictional catalog review LR-01.","models":[],"b01":{"title":"Lumen Rail","defaultSubject":"Lumen Rail for exhibit labels","details":[{"label":"Mounting","text":"Clip mount"},{"label":"Setting","text":"Indoor exhibits"}]}},{"id":"field-tray","name":"Field Tray","aliases":[],"approved":true,"enabled":false,"templates":["A01","B01"],"definition":"is a reusable divider system for organizing parts bins.","applications":["Small parts storage","Stockroom changeovers"],"restrictions":["Use on level indoor shelving."],"approval":"Fictional catalog review FG-01.","models":[],"a01":{"evidence":"stockroom-changeover","guidance":"Suggest a trial only where the prospect describes frequent stockroom changeovers.","title":"A simpler stockroom changeover","defaultSubject":"A stockroom trial for"},"b01":{"title":"Fold Grid","defaultSubject":"Fold Grid for parts storage","details":[{"label":"Layout","text":"Repositionable dividers"},{"label":"Setting","text":"Indoor parts shelving"}],"media":{"kind":"demo","alt":"Illustration of a modular divider tray"}}},{"id":"mesh-case","name":"Mesh Case","aliases":[],"approved":false,"enabled":true,"templates":["B01"],"definition":"is a modular mounting rail for small exhibit labels.","applications":["Gallery labels"],"restrictions":["Indoor exhibits only."],"approval":"Fictional catalog review LR-01.","models":[],"b01":{"title":"Lumen Rail","defaultSubject":"Lumen Rail for exhibit labels","details":[{"label":"Mounting","text":"Clip mount"},{"label":"Setting","text":"Indoor exhibits"}]}}]},"locales":{"fallback":"en","pairs":[{"locale":"en","enabled":true,"websiteVerified":true,"requirementsVerified":true,"website":"https://example.com/fable/en","requirements":"https://example.com/brief/en"},{"locale":"fr","enabled":true,"websiteVerified":true,"requirementsVerified":true,"website":"https://example.com/fable/fr","requirements":"https://example.com/brief/fr"}]}},"templates":{"A01":"\u003ctable role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"width:100%;max-width:620px;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#24283a;background:#fff\">\n  \u003ctr>\u003ctd style=\"padding:24px 20px;background:#f0edf8;border-top:5px solid #493889\">\n    \u003cp style=\"margin:0 0 8px;color:#493889;font-size:13px;font-weight:bold\">{{company}}\u003c/p>\n    \u003ch1 style=\"margin:0;color:#202037;font-family:Georgia,serif;font-size:28px;line-height:1.18\">{{title}}\u003c/h1>\n  \u003c/td>\u003c/tr>\n  \u003ctr>\u003ctd style=\"padding:22px 20px;font-size:16px;line-height:1.55\">\n    \u003cp style=\"margin:0 0 13px\">{{greeting}}\u003c/p>\n    \u003cp style=\"margin:0 0 13px\">{{reason}}\u003c/p>\n    \u003cp style=\"margin:0 0 13px\">{{application}}\u003c/p>\n    {{model}}\n    \u003cp style=\"margin:16px 0 0;padding:3px 0 3px 12px;border-left:3px solid #7466a3;font-weight:bold\">{{question}}\u003c/p>\n    \u003cp style=\"margin:18px 0 0\">{{closing}}\u003c/p>\n  \u003c/td>\u003c/tr>\n\u003c/table>","B01":"\u003ctable role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"width:100%;max-width:620px;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#24283a;background:#fff\">\n  \u003ctr>\u003ctd style=\"padding:24px 20px;background:#f0edf8;border-top:5px solid #493889\">\n    \u003cp style=\"margin:0 0 8px;color:#493889;font-size:13px;font-weight:bold\">{{company}}\u003c/p>\n    \u003ch1 style=\"margin:0;color:#202037;font-family:Georgia,serif;font-size:28px;line-height:1.18\">{{title}}\u003c/h1>\n  \u003c/td>\u003c/tr>\n  \u003ctr>\u003ctd style=\"padding:22px 20px;font-size:16px;line-height:1.55\">\n    \u003cp style=\"margin:0 0 13px\">{{greeting}}\u003c/p>\n    \u003cp style=\"margin:0 0 13px\">{{reason}}\u003c/p>\n    \u003cp style=\"margin:0 0 13px\">{{definition}}\u003c/p>\n    {{model}}\n    {{followup}}\n    {{media}}\n    \u003ctable role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"width:100%;table-layout:fixed;background:#f2eff9\">\n      \u003ctr>\u003ctd width=\"50%\" valign=\"top\" style=\"padding:12px;overflow-wrap:anywhere\">\u003cp style=\"margin:0\">\u003cstrong>{{leftlabel}}\u003c/strong>\u003cbr>{{lefttext}}\u003c/p>\u003c/td>\n      \u003ctd width=\"50%\" valign=\"top\" style=\"padding:12px;border-left:2px solid #fff;overflow-wrap:anywhere\">\u003cp style=\"margin:0\">\u003cstrong>{{rightlabel}}\u003c/strong>\u003cbr>{{righttext}}\u003c/p>\u003c/td>\u003c/tr>\n    \u003c/table>\n    \u003ctable role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"width:100%;table-layout:fixed;margin-top:14px\">\n      \u003ctr>\u003ctd width=\"48%\" valign=\"top\">\u003ca href=\"{{website}}\" style=\"display:block;padding:9px 12px;border:1px solid #493889;background:#fff;color:#493889;text-decoration:none;font-size:14px;font-weight:bold;line-height:1.3\">Visit our website\u003c/a>\u003c/td>\n        \u003ctd width=\"4%\">\u003c/td>\u003ctd width=\"48%\" valign=\"top\">\u003ca href=\"{{requirements}}\" style=\"display:block;padding:9px 12px;border:1px solid #493889;background:#493889;color:#fff;text-decoration:none;font-size:14px;font-weight:bold;line-height:1.3\">Submit your requirements\u003c/a>\u003c/td>\u003c/tr>\n    \u003c/table>\n    \u003cp style=\"margin:18px 0 0\">{{closing}}\u003c/p>\n  \u003c/td>\u003c/tr>\n\u003c/table>","paragraph":"\u003cp style=\"margin:0 0 13px\">{{body}}\u003c/p>","image":"\u003cimg src=\"{{url}}\" width=\"580\" alt=\"{{alt}}\" style=\"display:block;width:100%;max-width:580px;height:auto;margin:16px 0 0;border:0;color:#222;background:#e5def2\">","mediaPlaceholder":"\u003cp style=\"margin:0;padding:12px;background:#e5def2;color:#28223b\">{{alt}}\u003c/p>","demoImage":"data:image/png;base64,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"},"examples":{"a01":{"copyVersion":2,"mode":"test","company":"Aster Parts Supply","contact":"Morgan","recipient":"buyer@example.com","recipientVerified":true,"productId":"fold-grid","subject":"A divider trial for your parts bins","reason":"You mentioned that your stockroom bins are rearranged between orders.","copy":{"applicationNote":"You could try Fold Grid on one test shelf to see whether the dividers suit your changeovers.","replyQuestion":"Would a trial on one shelf fit your next changeover?"},"facts":{"sourceNote":"Fictional stockroom interview confirmed frequent bin changeovers.","productFit":true,"firstContact":true,"a01Context":"stockroom-changeover"},"conflict":false},"b01":{"copyVersion":2,"mode":"test","company":"Aster Parts Supply","contact":"","recipient":"buyer@example.com","recipientVerified":true,"productId":"fold-grid","subject":"A four compartment bin divider","reason":"You mentioned that your stockroom bins are rearranged between orders.","copy":{"followUp":"If you reply with the inside dimensions of a bin, we can discuss fit."},"facts":{"sourceNote":"Fictional stockroom interview confirmed frequent bin changeovers.","productFit":true,"firstContact":true,"a01Context":"stockroom-changeover"},"conflict":false,"template":"B01","modelId":"FG-4","locale":"fr"}},"version":"0.1.0"};
+"use strict";
+
+(() => {
+  const byId = id => document.getElementById(id);
+  const form = byId("draft");
+  const fields = form.elements;
+  const preview = byId("preview");
+  const copyButtons = document.querySelectorAll("[data-copy]");
+  const manual = byId("manual");
+  const configuration = byId("config-text");
+  let config = structuredClone(demo.config);
+  let current = null;
+
+  function setOptions(control, options, previous) {
+    control.replaceChildren(...options.map(([value, title]) => new Option(title, value)));
+    if (options.some(([value]) => value === previous)) control.value = previous;
+  }
+
+  function invalidate() {
+    current = null;
+    preview.replaceChildren();
+    byId("subject").textContent = "Render a draft to preview it here.";
+    byId("copy-status").textContent = "";
+    byId("status").textContent = "";
+    manual.hidden = true;
+    manual.value = "";
+    copyButtons.forEach(button => { button.disabled = true; });
+  }
+
+  function selectedProduct() {
+    return config.catalog.products.find(p => p.id === fields.productId.value);
+  }
+
+  function refreshProduct() {
+    const p = selectedProduct();
+    setOptions(fields.modelId, [["", "Product only"], ...(p?.models ?? [])
+      .filter(m => m.approved && m.enabled).map(m => [m.id, m.id])], fields.modelId.value);
+    const labels = { A01: "A01 · Business outreach", B01: "B01 · Product showcase" };
+    setOptions(fields.template, (p?.templates ?? []).map(kind => [kind, labels[kind]]), fields.template.value);
+    fields.firstContact.checked = false;
+    byId("evidence-label").querySelector("span").textContent =
+      "First contact. " + (p?.a01?.guidance ?? "No A01 evidence is configured.");
+    refreshTemplate();
+  }
+
+  function refreshTemplate() {
+    byId("a01-fields").hidden = fields.template.value !== "A01";
+    byId("b01-fields").hidden = fields.template.value !== "B01";
+  }
+
+  function refreshConfig() {
+    const demoMode = config.profile.mode === "demo";
+    byId("profile").textContent = demoMode ? "Fictional demo data" : config.profile.company;
+    fields.mode.querySelector('[value="production"]').disabled = demoMode;
+    setOptions(fields.productId, config.catalog.products.filter(p => p.approved && p.enabled).map(p => [p.id, p.name]), "");
+    setOptions(fields.locale, [["", "Configured default"], ...config.locales.pairs.map(p => [p.locale, p.locale])], "");
+    configuration.value = JSON.stringify(config, null, 2);
+    refreshProduct();
+  }
+
+  function renderForm() {
+    invalidate();
+    const get = field => fields[field].value;
+    const copy = get("template") === "A01"
+      ? { applicationNote: get("applicationNote"), replyQuestion: get("replyQuestion") }
+      : { followUp: get("followUp") };
+    try {
+      const request = {
+        copyVersion: 2, mode: get("mode"), company: get("company"), contact: get("contact"),
+        recipient: get("recipient"), recipientVerified: fields.recipientVerified.checked,
+        productId: get("productId"), modelId: get("modelId"), template: get("template"),
+        subject: get("subject") || undefined, reason: get("reason"), copy, conflict: false,
+        facts: {
+          sourceNote: get("sourceNote"), productFit: fields.fit.checked, firstContact: fields.firstContact.checked,
+          a01Context: fields.firstContact.checked ? selectedProduct()?.a01?.evidence : undefined
+        },
+        locale: get("locale") || undefined
+      };
+      current = ProspectDraft.render(config, demo.templates, request);
+      byId("subject").textContent = current.subject;
+      preview.innerHTML = current.previewHtml;
+      preview.querySelectorAll("a").forEach(a => a.removeAttribute("href"));
+      copyButtons.forEach(button => { button.disabled = false; });
+      byId("status").textContent = current.localeNotice || "Draft ready for review.";
+    } catch (error) {
+      byId("status").textContent = error.message;
+    }
+  }
+
+  function loadExample(name) {
+    form.reset();
+    config = structuredClone(demo.config);
+    refreshConfig();
+    const example = demo.examples[name];
+    for (const field of ["company", "contact", "recipient", "subject", "reason", "productId", "mode"]) {
+      fields[field].value = example[field] ?? "";
+    }
+    refreshProduct();
+    fields.template.value = example.template ?? "A01";
+    fields.modelId.value = example.modelId ?? "";
+    fields.locale.value = example.locale ?? "";
+    fields.recipientVerified.checked = true;
+    fields.fit.checked = true;
+    fields.firstContact.checked = example.facts.firstContact;
+    fields.sourceNote.value = example.facts.sourceNote;
+    for (const [key, value] of Object.entries(example.copy)) fields[key].value = value;
+    refreshTemplate();
+    renderForm();
+  }
+
+  function applyConfig(contents) {
+    try {
+      if (contents.length > 2_000_000) throw new Error("Configuration is too large.");
+      let candidate;
+      try { candidate = JSON.parse(contents); } catch { throw new Error("Configuration must be valid JSON."); }
+      ProspectDraft.validatedConfig(candidate);
+      config = candidate;
+      form.reset();
+      refreshConfig();
+      invalidate();
+      byId("status").textContent = "Configuration loaded. Enter the draft details.";
+    } catch (error) {
+      invalidate();
+      byId("status").textContent = error.message;
+    }
+  }
+
+  async function copy(kind) {
+    if (!current) return;
+    manual.hidden = true;
+    const message = current;
+    try {
+      if (kind === "html") {
+        await navigator.clipboard.write([new ClipboardItem({
+          "text/html": new Blob([message.html], { type: "text/html" }),
+          "text/plain": new Blob([message.plain], { type: "text/plain" })
+        })]);
+      } else {
+        await navigator.clipboard.writeText(message[kind]);
+      }
+      if (current === message) byId("copy-status").textContent = "Copied to clipboard.";
+    } catch {
+      if (current !== message) return;
+      if (kind === "html") {
+        preview.focus();
+        const range = document.createRange();
+        range.selectNodeContents(preview);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        byId("copy-status").textContent = "Use your system Copy shortcut on the selection. If rich text is unavailable, use Copy plain text.";
+      } else {
+        manual.hidden = false;
+        manual.value = message[kind];
+        manual.focus();
+        manual.select();
+        byId("copy-status").textContent = "Use your system Copy shortcut on the selected text.";
+      }
+    }
+  }
+
+  document.addEventListener("copy", event => {
+    const selection = window.getSelection();
+    if (!current || !event.clipboardData || selection.rangeCount !== 1) return;
+    const range = selection.getRangeAt(0);
+    if (range.startContainer !== preview || range.endContainer !== preview ||
+        range.startOffset !== 0 || range.endOffset !== preview.childNodes.length) return;
+    event.clipboardData.setData("text/html", current.html);
+    event.clipboardData.setData("text/plain", current.plain);
+    event.preventDefault();
+  });
+
+  form.addEventListener("submit", event => { event.preventDefault(); renderForm(); });
+  form.addEventListener("input", invalidate);
+  fields.productId.addEventListener("change", refreshProduct);
+  fields.template.addEventListener("change", refreshTemplate);
+  copyButtons.forEach(button => button.addEventListener("click", () => copy(button.dataset.copy)));
+  byId("demo-a").addEventListener("click", () => loadExample("a01"));
+  byId("demo-b").addEventListener("click", () => loadExample("b01"));
+  byId("clear").addEventListener("click", () => { form.reset(); refreshConfig(); invalidate(); });
+  byId("apply-config").addEventListener("click", () => applyConfig(configuration.value));
+  byId("config-file").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      if (file.size > 2_000_000) throw new Error("Configuration is too large.");
+      const data = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+      configuration.value = data;
+      applyConfig(data);
+    } catch {
+      invalidate();
+      byId("status").textContent = "Choose a readable UTF-8 JSON file smaller than 2 MB.";
+    }
+  });
+  byId("version").textContent = "ProspectDraft " + demo.version;
+  refreshConfig();
+})();
+</script>
+</body>
+</html>

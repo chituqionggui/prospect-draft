@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'">
+<title>ProspectDraft</title>
+<style><!-- STYLES --></style>
+</head>
+<body>
+<header class="masthead">
+  <div><h1>ProspectDraft</h1><p>Prepare one B2B email for human review.</p></div>
+  <span class="profile" id="profile"></span>
+</header>
+<main class="workspace">
+  <section class="editor" aria-labelledby="editor-title">
+    <h2 id="editor-title">Draft details</h2>
+    <div class="actions samples">
+      <button type="button" id="demo-a" class="secondary">Load A01 example</button>
+      <button type="button" id="demo-b" class="secondary">Load B01 example</button>
+      <button type="button" id="clear" class="quiet">Clear</button>
+    </div>
+    <details class="config">
+      <summary>Company configuration</summary>
+      <p>Import a JSON object with <code>profile</code>, <code>catalog</code> and <code>locales</code>. Changes live in this page until it reloads.</p>
+      <label>Import configuration<input id="config-file" type="file" accept="application/json,.json"></label>
+      <label>Configuration JSON<textarea id="config-text" rows="7" spellcheck="false"></textarea></label>
+      <button type="button" id="apply-config" class="secondary">Apply configuration</button>
+    </details>
+    <form id="draft" autocomplete="off" novalidate>
+      <div class="pair">
+        <label>Company<input name="company" maxlength="120"></label>
+        <label>Contact (optional)<input name="contact" maxlength="80"></label>
+      </div>
+      <label>One recipient<input name="recipient" type="email" maxlength="254"></label>
+      <label class="check"><input type="checkbox" name="recipientVerified"> I have verified and confirmed this recipient.</label>
+      <div class="pair">
+        <label>Approved product<select name="productId"></select></label>
+        <label>Model (optional)<select name="modelId"></select></label>
+      </div>
+      <div class="pair">
+        <label>Template<select name="template"></select></label>
+        <label>Draft mode<select name="mode"><option value="test">Test</option><option value="production">Production</option></select></label>
+      </div>
+      <label>Subject (optional)<input name="subject" maxlength="150"></label>
+      <label>Prospect evidence<textarea name="sourceNote" rows="2" maxlength="1000"></textarea></label>
+      <label class="check"><input type="checkbox" name="fit"> I confirmed product fit and resolved conflicting information.</label>
+      <label>Opening<textarea name="reason" rows="2" maxlength="500"></textarea></label>
+      <section id="a01-fields" aria-label="Business outreach copy">
+        <label class="check" id="evidence-label"><input type="checkbox" name="firstContact"><span></span></label>
+        <label>Application suggestion<textarea name="applicationNote" rows="2" maxlength="480"></textarea></label>
+        <label>Reply question<input name="replyQuestion" maxlength="180"></label>
+      </section>
+      <section id="b01-fields" aria-label="Product showcase copy" hidden>
+        <label>Reply prompt (optional)<textarea name="followUp" rows="2" maxlength="220"></textarea></label>
+        <label>Link language<select name="locale"></select></label>
+      </section>
+      <button type="submit">Render draft</button>
+    </form>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </section>
+  <section class="review" aria-labelledby="review-title">
+    <h2 id="review-title">Email preview</h2>
+    <div class="actions">
+      <button type="button" data-copy="html" class="secondary" disabled>Copy rich text</button>
+      <button type="button" data-copy="plain" class="secondary" disabled>Copy plain text</button>
+      <button type="button" data-copy="subject" class="quiet" disabled>Copy subject</button>
+    </div>
+    <div class="message">
+      <p class="subject" id="subject">Render a draft to preview it here.</p>
+      <div id="preview" class="email" tabindex="0" aria-label="Email body"></div>
+    </div>
+    <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+    <textarea id="manual" rows="7" aria-label="Text to copy manually" hidden readonly></textarea>
+    <details class="guide">
+      <summary>Paste into your email client</summary>
+      <p>Confirm the sender and one recipient. Paste the subject and body into a new draft. Review the text, links and signature before sending it yourself. If rich copy is unavailable, use the plain-text version.</p>
+    </details>
+  </section>
+</main>
+<footer><span id="version"></span><span>Drafts and configuration stay in this tab until you copy them.</span></footer>
+<script><!-- SCRIPT --></script>
+</body>
+</html>
