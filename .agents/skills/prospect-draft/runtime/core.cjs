@@ -41,6 +41,12 @@ const ProspectDraft = (() => {
     return clean;
   }
 
+  function canonicalName(value, field) {
+    const clean = editorial(value, field, 100);
+    if (value !== clean) fail(field, "must use canonical spacing.");
+    return clean;
+  }
+
   function flag(value, field) {
     if (typeof value !== "boolean") fail(field, "must be a boolean.");
     return value;
@@ -115,7 +121,7 @@ const ProspectDraft = (() => {
     }
     object(catalog, "catalog", ["products"]);
     const products = list(catalog.products, "products", 1);
-    const aliases = (values, field) => list(values ?? [], field, 0, 30).map(value => editorial(value, field, 100));
+    const aliases = (values, field) => list(values ?? [], field, 0, 30).map(value => canonicalName(value, field));
     const identifier = (value, field) => {
       if (typeof value !== "string" || !ID.test(value)) fail(field, "must be a stable identifier.");
       return value;
@@ -123,7 +129,7 @@ const ProspectDraft = (() => {
     const productKeys = [];
     for (const p of products) {
       object(p, "product", ["id", "name", "aliases", "approved", "enabled", "templates", "definition", "applications", "restrictions", "approval", "models", "a01", "b01"]);
-      const name = editorial(p.name, "product name", 100);
+      const name = canonicalName(p.name, "product name");
       productKeys.push(...new Set([identifier(p.id, "product id"), name, ...aliases(p.aliases, "product aliases")].map(s => s.toLowerCase())));
       flag(p.approved, "product approval");
       flag(p.enabled, "product enabled");

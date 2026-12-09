@@ -41,9 +41,10 @@ function checkReadback(message, observation) {
       JSON.stringify(observation.images) !== JSON.stringify(images)) return "READBACK_MISMATCH";
 
   const expectedCount = message.signature.mode === "existing" ? 1 : 0;
-  const signatureText = typeof observation.signatureText === "string" ? observation.signatureText : "";
-  const matches = expectedCount && normalize(signatureText).split(normalize(message.signature.marker)).length - 1;
-  if (observation.signatureCount !== expectedCount || matches !== expectedCount) return "SIGNATURE_MISMATCH";
+  const signatureText = normalize(observation.signatureText) ?? "";
+  const matches = expectedCount && signatureText.split(normalize(message.signature.marker)).length - 1;
+  if (observation.signatureCount !== expectedCount || matches !== expectedCount ||
+      (expectedCount === 0 && signatureText)) return "SIGNATURE_MISMATCH";
   if (observation.saved !== true) return "SAVE_UNCERTAIN";
   return "READY_FOR_HUMAN_REVIEW";
 }
